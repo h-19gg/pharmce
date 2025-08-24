@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaPro - نظام إدارة الصيدليات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar.collapsed {
+            width: 70px;
+        }
+        
+        .sidebar.collapsed .nav-text {
+            display: none;
+        }
+        
+        .content-area {
+            transition: all 0.3s ease;
+        }
+        
+        .content-area.expanded {
+            margin-right: 70px;
+        }
+        
+        .rtl-dir {
+            direction: rtl;
+        }
+        
+        .ltr-dir {
+            direction: ltr;
+        }
+        
+        .medicine-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-container {
+            height: 300px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                z-index: 1000;
+                height: 100vh;
+            }
+            
+            .content-area {
+                margin-right: 0 !important;
+            }
+            
+            .sidebar.collapsed {
+                transform: translateX(-100%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 rtl-dir">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar bg-blue-800 text-white w-64 flex flex-col">
+            <!-- Logo -->
+            <div class="p-4 flex items-center justify-between border-b border-blue-700">
+                <div class="flex items-center">
+                    <i class="fas fa-prescription-bottle-alt text-2xl text-blue-300"></i>
+                    <span class="nav-text text-xl font-bold mr-2">PharmaPro</span>
+                </div>
+                <button id="toggleSidebar" class="text-blue-200 hover:text-white">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- User Profile -->
+            <div class="p-4 flex items-center border-b border-blue-700">
+                <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <div class="nav-text mr-3">
+                    <div class="font-medium">د. أحمد محمد</div>
+                    <div class="text-xs text-blue-300">مدير الصيدلية</div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 overflow-y-auto">
+                <div class="p-2">
+                    <a href="#" class="nav-item flex items-center p-3 rounded-lg text-white bg-blue-700 mb-1">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span class="nav-text mr-3">لوحة التحكم</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item flex items-center p-3 rounded-lg text-blue-200 hover:text-white hover:bg-blue-700 mb-1">
+                        <i class="fas fa-cash-register"></i>
+                        <span class="nav-text mr-3">نظام الكاشير</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item flex items-center p-3 rounded-lg text-blue-200 hover:text-white hover:bg-blue-700 mb-1">
+                        <i class="fas fa-pills"></i>
+                        <span class="nav-text mr-3">إدارة المخزون</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item flex items-center p-3 rounded-lg text-blue-200 hover:text-white hover:bg-blue-700 mb-1">
+                        <i class="fas fa-users"></i>
+                        <span class="nav-text mr-3">إدارة المرضى</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item flex items-center p-3 rounded-lg text-blue-200 hover:text-white hover:bg-blue-700 mb-1">
+                        <i class="fas fa-file-prescription"></i>
+                        <span class="nav-text mr-3">الوصفات الطبية</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item flex items-center p-3 rounded-lg text-blue-200 hover:text-white hover:bg-blue-700 mb-1">
+                        <i class="fas fa-chart-line"></i>
+                        <span class="nav-text mr-3">التقارير والإحصائيات</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item flex items-center p-3 rounded-lg text-blue-200 hover:text-white hover:bg-blue-700 mb-1">
+                        <i class="fas fa-robot"></i>
+                        <span class="nav-text mr-3">المساعد الذكي</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item flex items-center p-3 rounded-lg text-blue-200 hover:text-white hover:bg-blue-700 mb-1">
+                        <i class="fas fa-cog"></i>
+                        <span class="nav-text mr-3">الإعدادات</span>
+                    </a>
+                </div>
+            </nav>
+            
+            <!-- Language Toggle -->
+            <div class="p-4 border-t border-blue-700">
+                <button class="flex items-center text-blue-200 hover:text-white">
+                    <i class="fas fa-language"></i>
+                    <span class="nav-text mr-3">English</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="content-area flex-1 flex flex-col overflow-hidden">
+            <!-- Top Navigation -->
+            <header class="bg-white shadow-sm z-10">
+                <div class="flex items-center justify-between p-4">
+                    <div class="flex items-center">
+                        <button id="mobileMenuButton" class="mr-3 text-gray-600 lg:hidden">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <h1 class="text-xl font-bold text-gray-800">لوحة التحكم</h1>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        <div class="relative">
+                            <button class="text-gray-600 hover:text-gray-900">
+                                <i class="fas fa-bell"></i>
+                                <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                            </button>
+                        </div>
+                        
+                        <div class="relative">
+                            <input type="text" placeholder="بحث..." class="border border-gray-300 rounded-lg py-2 px-4 pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto p-4 bg-gray-50">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white rounded-lg shadow p-6 flex items-center">
+                        <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                            <i class="fas fa-cash-register text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-gray-500 text-sm">المبيعات اليوم</h3>
+                            <p class="text-2xl font-bold">4,250,000 <span class="text-sm text-green-500">+12%</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow p-6 flex items-center">
+                        <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                            <i class="fas fa-pills text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-gray-500 text-sm">إجمالي الأدوية</h3>
+                            <p class="text-2xl font-bold">1,245 <span class="text-sm text-gray-500">منتج</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow p-6 flex items-center">
+                        <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
+                            <i class="fas fa-users text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-gray-500 text-sm">المرضى الجدد</h3>
+                            <p class="text-2xl font-bold">24 <span class="text-sm text-green-500">+5%</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow p-6 flex items-center">
+                        <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+                            <i class="fas fa-exclamation-triangle text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-gray-500 text-sm">أدوية منتهية</h3>
+                            <p class="text-2xl font-bold">8 <span class="text-sm text-red-500">تحذير</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts and Recent Activity -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                    <!-- Sales Chart -->
+                    <div class="bg-white rounded-lg shadow p-6 lg:col-span-2">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-bold text-gray-800">إحصائيات المبيعات</h2>
+                            <select class="border border-gray-300 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option>هذا الأسبوع</option>
+                                <option>هذا الشهر</option>
+                                <option>هذا العام</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4">النشاطات الأخيرة</h2>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="p-2 bg-blue-100 text-blue-600 rounded-full mr-3">
+                                    <i class="fas fa-cash-register"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">فاتورة جديدة #1254</p>
+                                    <p class="text-sm text-gray-500">تم بيع 3 أدوية بقيمة 245,000 دينار</p>
+                                    <p class="text-xs text-gray-400">منذ 10 دقائق</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="p-2 bg-green-100 text-green-600 rounded-full mr-3">
+                                    <i class="fas fa-pills"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">إضافة دواء جديد</p>
+                                    <p class="text-sm text-gray-500">تم إضافة دواء Panadol Extra</p>
+                                    <p class="text-xs text-gray-400">منذ ساعة</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="p-2 bg-purple-100 text-purple-600 rounded-full mr-3">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">مريض جديد</p>
+                                    <p class="text-sm text-gray-500">تم تسجيل محمد أحمد في النظام</p>
+                                    <p class="text-xs text-gray-400">منذ 3 ساعات</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="p-2 bg-yellow-100 text-yellow-600 rounded-full mr-3">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">تحذير صلاحية</p>
+                                    <p class="text-sm text-gray-500">دواء Augmentin ستنتهي صلاحيته خلال 15 يوم</p>
+                                    <p class="text-xs text-gray-400">منذ 5 ساعات</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Low Stock and Expiring Medicines -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Low Stock -->
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <div class="bg-red-600 text-white px-6 py-3 flex justify-between items-center">
+                            <h2 class="font-bold">أدوية منخفضة الكمية</h2>
+                            <span class="bg-white text-red-600 text-xs font-bold px-2 py-1 rounded-full">5</span>
+                        </div>
+                        <div class="divide-y divide-gray-200">
+                            <div class="p-4 flex items-center justify-between hover:bg-gray-50">
+                                <div class="flex items-center">
+                                    <div class="p-2 bg-red-100 text-red-600 rounded-full mr-3">
+                                        <i class="fas fa-pills"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">Ventolin Inhaler</p>
+                                        <p class="text-sm text-gray-500">الباقي: 3 فقط</p>
+                                    </div>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-plus-circle"></i> طلب
+                                </button>
+                            </div>
+                            
+                            <div class="p-4 flex items-center justify-between hover:bg-gray-50">
+                                <div class="flex items-center">
+                                    <div class="p-2 bg-red-100 text-red-600 rounded-full mr-3">
+                                        <i class="fas fa-pills"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">Amoxicillin 500mg</p>
+                                        <p class="text-sm text-gray-500">الباقي: 5 فقط</p>
+                                    </div>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-plus-circle"></i> طلب
+                                </button>
+                            </div>
+                            
+                            <div class="p-4 flex items-center justify-between hover:bg-gray-50">
+                                <div class="flex items-center">
+                                    <div class="p-2 bg-red-100 text-red-600 rounded-full mr-3">
+                                        <i class="fas fa-pills"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">Paracetamol 500mg</p>
+                                        <p class="text-sm text-gray-500">الباقي: 2 فقط</p>
+                                    </div>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-plus-circle"></i> طلب
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Expiring Soon -->
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <div class="bg-yellow-600 text-white px-6 py-3 flex justify-between items-center">
+                            <h2 class="font-bold">أدوية قريبة من الانتهاء</h2>
+                            <span class="bg-white text-yellow-600 text-xs font-bold px-2 py-1 rounded-full">8</span>
+                        </div>
+                        <div class="divide-y divide-gray-200">
+                            <div class="p-4 flex items-center justify-between hover:bg-gray-50">
+                                <div class="flex items-center">
+                                    <div class="p-2 bg-yellow-100 text-yellow-600 rounded-full mr-3">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">Augmentin 625mg</p>
+                                        <p class="text-sm text-gray-500">تنتهي في: 15 يوم</p>
+                                    </div>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-eye"></i> عرض
+                                </button>
+                            </div>
+                            
+                            <div class="p-4 flex items-center justify-between hover:bg-gray-50">
+                                <div class="flex items-center">
+                                    <div class="p-2 bg-yellow-100 text-yellow-600 rounded-full mr-3">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">Ciprofloxacin 500mg</p>
+                                        <p class="text-sm text-gray-500">تنتهي في: 20 يوم</p>
+                                    </div>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-eye"></i> عرض
+                                </button>
+                            </div>
+                            
+                            <div class="p-4 flex items-center justify-between hover:bg-gray-50">
+                                <div class="flex items-center">
+                                    <div class="p-2 bg-yellow-100 text-yellow-600 rounded-full mr-3">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">Ibuprofen 400mg</p>
+                                        <p class="text-sm text-gray-500">تنتهي في: 25 يوم</p>
+                                    </div>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-eye"></i> عرض
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Top Selling Medicines -->
+                <div class="bg-white rounded-lg shadow p-6 mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-bold text-gray-800">أكثر الأدوية مبيعاً</h2>
+                        <button class="text-blue-600 hover:text-blue-800 flex items-center">
+                            <span>عرض الكل</span>
+                            <i class="fas fa-chevron-left mr-1"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                        <div class="medicine-card bg-white border border-gray-200 rounded-lg p-4 text-center transition duration-300 cursor-pointer">
+                            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-pills text-xl"></i>
+                            </div>
+                            <h3 class="font-medium">Panadol Extra</h3>
+                            <p class="text-sm text-gray-500">120 حبة</p>
+                            <p class="text-green-600 font-bold mt-1">1,240,000 دينار</p>
+                        </div>
+                        
+                        <div class="medicine-card bg-white border border-gray-200 rounded-lg p-4 text-center transition duration-300 cursor-pointer">
+                            <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-pills text-xl"></i>
+                            </div>
+                            <h3 class="font-medium">Ventolin</h3>
+                            <p class="text-sm text-gray-500">85 علبة</p>
+                            <p class="text-green-600 font-bold mt-1">980,000 دينار</p>
+                        </div>
+                        
+                        <div class="medicine-card bg-white border border-gray-200 rounded-lg p-4 text-center transition duration-300 cursor-pointer">
+                            <div class="w-16 h-16 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-pills text-xl"></i>
+                            </div>
+                            <h3 class="font-medium">Augmentin</h3>
+                            <p class="text-sm text-gray-500">72 علبة</p>
+                            <p class="text-green-600 font-bold mt-1">1,560,000 دينار</p>
+                        </div>
+                        
+                        <div class="medicine-card bg-white border border-gray-200 rounded-lg p-4 text-center transition duration-300 cursor-pointer">
+                            <div class="w-16 h-16 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-pills text-xl"></i>
+                            </div>
+                            <h3 class="font-medium">Paracetamol</h3>
+                            <p class="text-sm text-gray-500">210 حبة</p>
+                            <p class="text-green-600 font-bold mt-1">630,000 دينار</p>
+                        </div>
+                        
+                        <div class="medicine-card bg-white border border-gray-200 rounded-lg p-4 text-center transition duration-300 cursor-pointer">
+                            <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-pills text-xl"></i>
+                            </div>
+                            <h3 class="font-medium">Amoxicillin</h3>
+                            <p class="text-sm text-gray-500">95 علبة</p>
+                            <p class="text-green-600 font-bold mt-1">1,045,000 دينار</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI Assistant Section -->
+                <div class="bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg shadow p-6 text-white">
+                    <div class="flex flex-col md:flex-row items-center justify-between">
+                        <div class="mb-4 md:mb-0">
+                            <h2 class="text-xl font-bold mb-2">المساعد الذكي للصيدلي</h2>
+                            <p class="text-blue-100">استخدم الذكاء الاصطناعي للتحقق من التفاعلات الدوائية، اقتراح بدائل، والإجابة على استفسارات المرضى</p>
+                        </div>
+                        <button class="bg-white text-blue-600 hover:bg-blue-50 font-bold py-2 px-6 rounded-lg flex items-center">
+                            <i class="fas fa-robot mr-2"></i> ابدأ المحادثة
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Toggle Sidebar
+        const toggleSidebar = document.getElementById('toggleSidebar');
+        const sidebar = document.querySelector('.sidebar');
+        const contentArea = document.querySelector('.content-area');
+        const mobileMenuButton = document.getElementById('mobileMenuButton');
+        
+        toggleSidebar.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            contentArea.classList.toggle('expanded');
+        });
+        
+        mobileMenuButton.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+        });
+        
+        // Initialize Sales Chart
+        const salesChartCtx = document.getElementById('salesChart').getContext('2d');
+        const salesChart = new Chart(salesChartCtx, {
+            type: 'line',
+            data: {
+                labels: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+                datasets: [{
+                    label: 'المبيعات اليومية',
+                    data: [1200, 1900, 1500, 2100, 1800, 2500, 2200],
+                    backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            drawBorder: false
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Language Toggle
+        const languageToggle = document.querySelector('.rtl-dir');
+        languageToggle.addEventListener('click', function(e) {
+            if(e.target.closest('button') && e.target.closest('button').querySelector('.fa-language')) {
+                const body = document.body;
+                if(body.getAttribute('dir') === 'rtl') {
+                    body.setAttribute('dir', 'ltr');
+                    body.classList.remove('rtl-dir');
+                    body.classList.add('ltr-dir');
+                    e.target.querySelector('.nav-text').textContent = 'العربية';
+                } else {
+                    body.setAttribute('dir', 'rtl');
+                    body.classList.remove('ltr-dir');
+                    body.classList.add('rtl-dir');
+                    e.target.querySelector('.nav-text').textContent = 'English';
+                }
+            }
+        });
+        
+        // Medicine Cards Hover Effect
+        const medicineCards = document.querySelectorAll('.medicine-card');
+        medicineCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+                this.style.boxShadow = '0 10px 20px rgba(0, 0, 0, 0.1)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = '';
+                this.style.boxShadow = '';
+            });
+        });
+    </script>
+<p style="border-radius: 8px; text-align: center; font-size: 12px; color: #fff; margin-top: 16px;position: fixed; left: 8px; bottom: 8px; z-index: 10; background: rgba(0, 0, 0, 0.8); padding: 4px 8px;">Made with <img src="https://enzostvs-deepsite.hf.space/logo.svg" alt="DeepSite Logo" style="width: 16px; height: 16px; vertical-align: middle;display:inline-block;margin-right:3px;filter:brightness(0) invert(1);"><a href="https://enzostvs-deepsite.hf.space" style="color: #fff;text-decoration: underline;" target="_blank" >DeepSite</a> - 🧬 <a href="https://enzostvs-deepsite.hf.space?remix=h-19gg/h-19gg" style="color: #fff;text-decoration: underline;" target="_blank" >Remix</a></p></body>
+</html>
